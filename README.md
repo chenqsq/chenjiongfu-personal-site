@@ -26,6 +26,14 @@ npm run build
 npm run preview
 ```
 
+## 一键发布到 GitHub Pages
+
+```bash
+npm run deploy:gh-pages
+```
+
+这条命令会先构建，再把 `dist/` 自动发布到 `gh-pages` 分支。当前仓库已经切到分支发布模式，所以不依赖 GitHub Actions。
+
 ## 关键说明
 
 - 站点发布路径按 GitHub Pages 项目仓处理：`/chenjiongfu-personal-site/`
