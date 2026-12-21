@@ -2,17 +2,22 @@
 <html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/chenjiongfu-personal-site/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta
-      name="description"
-      content="陈炯甫的个人网站骨架，面向作品展示、求职简历与个人介绍，采用 Vue 3、GSAP 与 GitHub Pages。"
-    />
-    <title>陈炯甫 | 个人网站</title>
-    <script type="module" crossorigin src="/chenjiongfu-personal-site/assets/index-BV_E-pz0.js"></script>
-    <link rel="stylesheet" crossorigin href="/chenjiongfu-personal-site/assets/index-99dc5QoI.css">
+    <title>Redirecting · 陈炯甫</title>
+    <script>
+      ;(function () {
+        var repoBase = '/chenjiongfu-personal-site'
+        var path = window.location.pathname || '/'
+        var relative = path.startsWith(repoBase) ? path.slice(repoBase.length) : path
+        if (!relative || relative === '/') relative = '/'
+        var query = window.location.search ? '&' + window.location.search.slice(1) : ''
+        var hash = window.location.hash || ''
+        var target = repoBase + '/?p=' + encodeURIComponent(relative) + query + hash
+        window.location.replace(target)
+      })()
+    </script>
   </head>
-  <body>
-    <div id="app"></div>
+  <body style="background:#090B0E;color:#F2F0EB;font-family:sans-serif;display:grid;place-items:center;min-height:100vh;margin:0;">
+    <p>正在跳转至目标页面…</p>
   </body>
 </html>
