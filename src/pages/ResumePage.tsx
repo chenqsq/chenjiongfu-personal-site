@@ -1,20 +1,12 @@
-import {
-  ArrowUpRight,
-  Award,
-  Copy,
-  Expand,
-  GraduationCap,
-  Printer,
-  Sparkles,
-} from 'lucide-react'
+import { ArrowUpRight, Award, Copy, Expand, Printer } from 'lucide-react'
 import { Link } from 'react-router-dom'
 
 import {
   experiences,
   honorCertificate,
+  liveShowcaseLinks,
   profile,
-  projects,
-  skillGroups,
+  skillCategories,
 } from '../content/site'
 import { useSiteUi } from '../context/SiteUiContext'
 import { assetUrl } from '../lib/assets'
@@ -23,301 +15,254 @@ export default function ResumePage() {
   const { copyText, openAi, openHonorLightbox } = useSiteUi()
 
   return (
-    <div className="editorial-frame py-12 md:py-18">
-      {/* Top Action Bar (hidden when printing A4 PDF) */}
-      <div className="no-print mb-8 flex flex-col justify-between gap-4 border-b border-white/[0.08] pb-6 md:flex-row md:items-center">
+    <div className="mx-auto w-full max-w-[920px] px-5 py-10 md:px-8 md:py-14">
+      {/* Top Toolbar (Hidden when printing A4 PDF) */}
+      <div className="no-print mb-6 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
-          <p className="eyebrow-mono">CURRICULUM VITAE · 3-MINUTE RECRUITER SCREENING</p>
-          <p className="mt-1 text-xs text-[#96A0B2]">
-            支持一键打印或另存为白底瑞士纸本 A4 PDF，或直接通过 AI 匹配贵司岗位 JD。
+          <h1 className="text-lg font-semibold text-[var(--text-primary)]">在线简历</h1>
+          <p className="text-xs text-[var(--text-muted)]">
+            支持直接打印或导出为白底 A4 PDF
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#D4A46A] px-5 py-2.5 text-xs font-semibold text-[#090B0E] transition-colors hover:bg-[#E7BE8A]"
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[var(--accent-solid)] px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-[var(--accent-solid-hover)]"
           >
             <Printer className="h-3.5 w-3.5" />
-            <span>打印 / 导出 A4 PDF</span>
+            <span>打印 / 导出 PDF</span>
           </button>
-
           <button
             type="button"
             onClick={() => openAi({ tab: 'jd' })}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#D4A46A]/40 bg-[#D4A46A]/[0.08] px-4 py-2.5 text-xs text-[#F2F0EB] transition-colors hover:border-[#D4A46A]"
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
           >
-            <Sparkles className="h-3.5 w-3.5 text-[#D4A46A]" />
-            <span>AI 岗位匹配</span>
+            <span>岗位要求对照</span>
           </button>
-
           <button
             type="button"
             onClick={() => copyText(profile.email, '邮箱')}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/12 px-3.5 py-2.5 text-xs text-[#C5CCD8] transition-colors hover:border-white/25 hover:text-[#F2F0EB]"
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 py-2 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
           >
-            <Copy className="h-3.5 w-3.5 text-[#96A0B2]" />
+            <Copy className="h-3.5 w-3.5" />
             <span>复制邮箱</span>
           </button>
-
           <button
             type="button"
             onClick={() => copyText(profile.wechat, '微信号')}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/12 px-3.5 py-2.5 text-xs text-[#C5CCD8] transition-colors hover:border-white/25 hover:text-[#F2F0EB]"
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 py-2 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
           >
-            <Copy className="h-3.5 w-3.5 text-[#96A0B2]" />
+            <Copy className="h-3.5 w-3.5" />
             <span>复制微信</span>
           </button>
         </div>
       </div>
 
-      {/* Main Structured Resume Sheet */}
-      <div className="print-surface hairline-box rounded-2xl p-6 md:p-10 lg:p-12">
-        {/* Resume Header */}
-        <header className="flex flex-col justify-between gap-6 border-b border-white/[0.1] pb-8 md:flex-row md:items-end print:border-gray-300">
-          <div>
-            <div className="flex flex-wrap items-baseline gap-3">
-              <h1 className="font-serif text-4xl font-bold text-[#F2F0EB] print:text-black md:text-5xl">
+      {/* Clean Paper-Style Document Resume (Zero Box-in-Box Clutter) */}
+      <article className="surface-card print-clean rounded-2xl p-6 sm:p-10 md:p-12">
+        {/* Identity Header */}
+        <header className="border-b border-[var(--border-default)] pb-7">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-baseline">
+            <div>
+              <h2 className="text-3xl font-bold tracking-tight text-[var(--text-primary)]">
                 {profile.name}
-              </h1>
-              <span className="print-accent font-mono text-xs tracking-[0.2em] text-[#D4A46A]">
-                {profile.title}
-              </span>
+              </h2>
+              <p className="mt-1 text-base font-medium text-[var(--accent)]">{profile.role}</p>
             </div>
-            <p className="print-muted mt-3 max-w-[42rem] text-sm leading-7 text-[#C5CCD8]">
-              {profile.summary}
-            </p>
+            <div className="text-sm text-[var(--text-secondary)] sm:text-right">
+              <p>意向城市：{profile.location}</p>
+              <p className="mt-0.5 text-xs text-[var(--text-muted)]">
+                {profile.education.school} · {profile.education.major}（{profile.education.degree}）
+              </p>
+            </div>
           </div>
 
-          <div className="grid shrink-0 gap-1.5 font-mono text-xs text-[#C5CCD8] print:text-gray-800 md:text-right">
-            <p>
-              <span className="print-muted text-[#687385]">意向城市：</span>
-              {profile.location}
-            </p>
-            <p>
-              <span className="print-muted text-[#687385]">目标岗位：</span>
-              AI 应用全栈 / 全栈开发 / 前端开发
-            </p>
-            <p>
-              <span className="print-muted text-[#687385]">电子邮箱：</span>
-              {profile.email}
-            </p>
-            <p>
-              <span className="print-muted text-[#687385]">微信号码：</span>
-              {profile.wechat}
-            </p>
-            <p>
-              <span className="print-muted text-[#687385]">GitHub：</span>
-              github.com/{profile.githubHandle}
-            </p>
+          <div className="mt-4 flex flex-wrap gap-x-6 gap-y-1.5 font-mono text-xs text-[var(--text-secondary)]">
+            <span>邮箱：{profile.email}</span>
+            <span>微信：{profile.wechat}</span>
+            <a
+              href={profile.githubUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="hover:text-[var(--accent)] hover:underline"
+            >
+              GitHub：github.com/{profile.githubHandle}
+            </a>
+            <span>线上作品：chenqsq.github.io/chenjiongfu-personal-site</span>
           </div>
+
+          <p className="mt-4 text-sm leading-7 text-[var(--text-secondary)]">{profile.intro}</p>
         </header>
 
-        {/* Body Grid */}
-        <div className="mt-9 grid gap-10 lg:grid-cols-[1.35fr_0.65fr]">
-          {/* Left Main Column: Experience + Projects */}
-          <div className="space-y-10">
-            {/* Experience */}
-            <section>
-              <h2 className="print-accent eyebrow-mono mb-5">01 · EXPERIENCE & INTERNSHIP</h2>
-              <div className="space-y-7">
-                {experiences.map((exp) => (
-                  <article
-                    key={exp.title}
-                    className="print-break-avoid border-l-2 border-[#D4A46A]/45 pl-5 print:border-amber-700/50"
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <h3 className="font-serif text-lg font-semibold text-[#F2F0EB] print:text-black">
-                        {exp.company}
-                      </h3>
-                      <span className="print-muted font-mono text-xs text-[#96A0B2]">
-                        {exp.period} · {exp.location}
-                      </span>
-                    </div>
-                    <div className="mt-1 flex flex-wrap items-center gap-2">
-                      <p className="print-accent text-xs font-medium text-[#D4A46A]">{exp.title}</p>
-                      {exp.honorBadge && (
-                        <button
-                          type="button"
-                          onClick={openHonorLightbox}
-                          className="no-print inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#D4A46A]/40 bg-[#D4A46A]/10 px-2.5 py-0.5 font-mono text-[10px] text-[#E7BE8A] hover:border-[#D4A46A]"
-                        >
-                          <Award className="h-3 w-3" />
-                          {exp.honorBadge} · 查原件
-                        </button>
-                      )}
-                    </div>
-                    <p className="print-muted mt-2.5 text-xs leading-6 text-[#96A0B2]">
-                      {exp.summary}
-                    </p>
-                    <ul className="mt-3 space-y-2 text-xs leading-6 text-[#D8DDE6] print:text-gray-800">
-                      {exp.highlights.map((h) => (
-                        <li key={h} className="flex gap-2">
-                          <span className="print-accent mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#D4A46A]" />
-                          <span>{h}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </article>
-                ))}
+        {/* Section 1: Skills First (Instant Scannability) */}
+        <section className="print-break-avoid border-b border-[var(--border-default)] py-7">
+          <h3 className="text-base font-bold text-[var(--text-primary)]">专业技能</h3>
+          <div className="mt-4 space-y-3">
+            {skillCategories.map((cat) => (
+              <div
+                key={cat.id}
+                className="grid gap-1 text-sm leading-7 sm:grid-cols-[132px_1fr] sm:gap-4"
+              >
+                <span className="font-semibold text-[var(--text-primary)]">{cat.title}</span>
+                <p className="text-[var(--text-secondary)]">
+                  <span className="font-mono text-[13px] text-[var(--text-primary)]">
+                    {cat.skills.join(' / ')}
+                  </span>
+                  <span className="ml-2 text-xs text-[var(--text-muted)]">— {cat.summary}</span>
+                </p>
               </div>
-            </section>
+            ))}
+          </div>
+        </section>
 
-            {/* Core Projects */}
-            <section>
-              <h2 className="print-accent eyebrow-mono mb-5">02 · SELECTED FULL-STACK & AI PROJECTS</h2>
-              <div className="space-y-6">
-                {projects.slice(0, 3).map((project) => (
-                  <article
-                    key={project.slug}
-                    className="print-break-avoid print-surface rounded-xl border border-white/[0.08] bg-[#0B0E14]/70 p-5"
-                  >
-                    <div className="flex flex-wrap items-baseline justify-between gap-2">
-                      <div className="flex items-baseline gap-2.5">
-                        <h3 className="font-serif text-base font-semibold text-[#F2F0EB] print:text-black">
-                          {project.name}
-                        </h3>
-                        <span className="print-accent font-mono text-[11px] text-[#D4A46A]">
-                          {project.categoryLabel}
+        {/* Section 2: Experience & Core Projects */}
+        <section className="border-b border-[var(--border-default)] py-7">
+          <h3 className="text-base font-bold text-[var(--text-primary)]">实习与核心项目经历</h3>
+          <div className="mt-6 space-y-8">
+            {experiences.map((exp) => (
+              <div key={exp.company} className="print-break-avoid">
+                <div className="flex flex-col justify-between gap-1 sm:flex-row sm:items-baseline">
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <h4 className="text-base font-semibold text-[var(--text-primary)]">
+                      {exp.company}
+                    </h4>
+                    <span className="text-sm font-medium text-[var(--accent)]">{exp.role}</span>
+                    {exp.honorTag && (
+                      <button
+                        type="button"
+                        onClick={openHonorLightbox}
+                        className="no-print inline-flex cursor-pointer items-center gap-1 rounded-md bg-[var(--accent-soft)] px-2 py-0.5 text-xs font-medium text-[var(--accent)] hover:underline"
+                      >
+                        <Award className="h-3 w-3" />
+                        {exp.honorTag}
+                      </button>
+                    )}
+                  </div>
+                  <span className="font-mono text-xs text-[var(--text-muted)]">
+                    {exp.period} · {exp.location}
+                  </span>
+                </div>
+
+                <p className="mt-2 text-sm leading-7 text-[var(--text-secondary)]">{exp.summary}</p>
+
+                <ul className="mt-3 space-y-2.5 text-sm leading-7 text-[var(--text-secondary)]">
+                  {exp.bullets.map((b) => (
+                    <li key={b.lead} className="flex gap-2.5">
+                      <span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent)]" />
+                      <div>
+                        <strong className="font-semibold text-[var(--text-primary)]">
+                          {b.lead}：
+                        </strong>
+                        <span>{b.detail}</span>
+                        <span className="ml-2 inline-flex flex-wrap gap-1 align-baseline">
+                          {b.skills.map((sk) => (
+                            <span
+                              key={sk}
+                              className="rounded bg-[var(--bg-subtle)] px-1.5 py-0.5 font-mono text-[11px] text-[var(--text-secondary)]"
+                            >
+                              {sk}
+                            </span>
+                          ))}
                         </span>
                       </div>
-                      <span className="print-muted font-mono text-[11px] text-[#687385]">
-                        {project.period}
-                      </span>
-                    </div>
-
-                    <p className="print-muted mt-1 text-xs text-[#96A0B2]">{project.role}</p>
-
-                    <ul className="mt-3 space-y-1.5 text-xs leading-6 text-[#D8DDE6] print:text-gray-800">
-                      {project.deliverables.slice(0, 3).map((d) => (
-                        <li key={d} className="flex gap-2">
-                          <span className="print-accent mt-2 h-1 w-1 shrink-0 rounded-full bg-[#D4A46A]" />
-                          <span>{d}</span>
-                        </li>
-                      ))}
-                    </ul>
-
-                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.07] pt-3 print:border-gray-200">
-                      <p className="print-muted font-mono text-[10.5px] text-[#96A0B2]">
-                        栈：{project.stack.slice(0, 7).join(' · ')}
-                      </p>
-                      <div className="flex flex-wrap gap-3 font-mono text-[11px]">
-                        {project.liveDemos.map((demo) => (
-                          <a
-                            key={demo.url}
-                            href={demo.url}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="print-accent inline-flex items-center gap-0.5 text-[#E7BE8A] hover:underline"
-                          >
-                            <span>{demo.shortLabel}</span>
-                            <ArrowUpRight className="no-print h-3 w-3" />
-                          </a>
-                        ))}
-                        <Link
-                          to={`/projects/${project.slug}`}
-                          className="no-print text-[#96A0B2] hover:text-[#F2F0EB]"
-                        >
-                          复盘 →
-                        </Link>
-                      </div>
-                    </div>
-                  </article>
-                ))}
+                    </li>
+                  ))}
+                </ul>
               </div>
-            </section>
+            ))}
           </div>
 
-          {/* Right Sidebar: Education + Honor + Skill Matrix */}
-          <aside className="space-y-8">
-            {/* Education */}
-            <section className="print-break-avoid print-surface rounded-xl border border-white/[0.08] bg-[#0B0E14]/70 p-5">
-              <div className="flex items-center gap-2">
-                <GraduationCap className="print-accent h-4 w-4 text-[#D4A46A]" />
-                <h2 className="print-accent eyebrow-mono">EDUCATION</h2>
-              </div>
-              <p className="mt-3 font-serif text-base font-semibold text-[#F2F0EB] print:text-black">
-                {profile.education.school}
-              </p>
-              <p className="mt-1 text-xs font-medium text-[#D4A46A] print:text-amber-800">
+          {/* Live Verification Links Strip */}
+          <div className="mt-7 rounded-lg bg-[var(--bg-page)] p-4">
+            <p className="text-xs font-semibold text-[var(--text-primary)]">
+              公网可核验线上系统（点击可直接体验）：
+            </p>
+            <div className="mt-2 grid gap-2 text-xs sm:grid-cols-2">
+              {liveShowcaseLinks.map((demo) => (
+                <a
+                  key={demo.url}
+                  href={demo.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center justify-between gap-2 rounded-md border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 py-2 text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                >
+                  <span className="flex items-center gap-1.5">
+                    <span className="status-dot" />
+                    <span className="font-medium text-[var(--text-primary)]">{demo.label}</span>
+                  </span>
+                  <span className="inline-flex items-center gap-0.5 font-mono text-[11px]">
+                    {demo.envLabel}
+                    <ArrowUpRight className="no-print h-3 w-3" />
+                  </span>
+                </a>
+              ))}
+            </div>
+            <div className="no-print mt-3 flex gap-4 text-xs">
+              <Link to="/projects/keliang-shop" className="font-medium text-[var(--accent)] hover:underline">
+                看氪量电商架构与实景图 →
+              </Link>
+              <Link to="/projects/lqxs-platform" className="font-medium text-[var(--accent)] hover:underline">
+                看荔泉鲜生架构与实景图 →
+              </Link>
+            </div>
+          </div>
+        </section>
+
+        {/* Section 3: Education & Official Honor */}
+        <section className="print-break-avoid grid gap-8 pt-7 md:grid-cols-2">
+          <div>
+            <h3 className="text-base font-bold text-[var(--text-primary)]">教育背景</h3>
+            <div className="mt-3 space-y-1 text-sm">
+              <p className="font-semibold text-[var(--text-primary)]">{profile.education.school}</p>
+              <p className="text-[var(--text-secondary)]">
                 {profile.education.major} · {profile.education.degree}
               </p>
-              <p className="print-muted mt-1 font-mono text-[11px] text-[#96A0B2]">
+              <p className="font-mono text-xs text-[var(--text-muted)]">
                 {profile.education.period}
               </p>
-              <p className="print-muted mt-2.5 text-xs leading-6 text-[#96A0B2]">
+              <p className="pt-1 text-xs leading-6 text-[var(--text-secondary)]">
                 {profile.education.note}
               </p>
-            </section>
+            </div>
+          </div>
 
-            {/* Official Honor Certificate Card */}
-            <section className="print-break-avoid print-surface rounded-xl border border-[#D4A46A]/30 bg-[#D4A46A]/[0.05] p-5">
-              <div className="flex items-center justify-between gap-2">
-                <span className="print-accent eyebrow-mono">OFFICIAL HONOR</span>
-                <span className="print-muted font-mono text-[10px] text-[#96A0B2]">
-                  {honorCertificate.date}
-                </span>
+          <div>
+            <h3 className="text-base font-bold text-[var(--text-primary)]">企业表彰</h3>
+            <div className="mt-3 flex items-start gap-4">
+              <div className="flex-1 text-sm">
+                <p className="font-semibold text-[var(--text-primary)]">
+                  {honorCertificate.title}
+                </p>
+                <p className="text-xs text-[var(--text-muted)]">
+                  {honorCertificate.issuer} · {honorCertificate.date}
+                </p>
+                <p className="mt-2 text-xs leading-6 text-[var(--text-secondary)]">
+                  “{honorCertificate.quote}”
+                </p>
               </div>
-              <h2 className="mt-2 font-serif text-base font-semibold text-[#F2F0EB] print:text-black">
-                {honorCertificate.title}
-              </h2>
-              <p className="print-muted mt-0.5 text-xs text-[#96A0B2]">
-                {honorCertificate.issuer}
-              </p>
-              <p className="print-muted mt-2.5 text-xs leading-6 text-[#C5CCD8]">
-                “{honorCertificate.quote}”
-              </p>
               <button
                 type="button"
                 onClick={openHonorLightbox}
-                className="no-print group mt-3.5 block w-full cursor-zoom-in overflow-hidden rounded-lg border border-white/12 bg-white p-1.5"
+                className="no-print group w-20 shrink-0 cursor-zoom-in overflow-hidden rounded-lg border border-[var(--border-default)] bg-white p-1 shadow-xs"
+                title="点击放大查看荣誉证书原件"
               >
                 <img
                   src={assetUrl(honorCertificate.imageSrc)}
                   alt={honorCertificate.title}
                   loading="lazy"
-                  className="mx-auto max-h-44 w-auto object-contain transition-transform duration-300 group-hover:scale-[1.03]"
+                  className="block h-auto w-full"
                 />
-                <span className="mt-1.5 flex items-center justify-center gap-1 pb-0.5 font-mono text-[10px] text-[#11151C]">
-                  <Expand className="h-3 w-3" />
-                  点击查看高清红章原件
+                <span className="mt-1 flex items-center justify-center gap-0.5 text-[10px] text-gray-700">
+                  <Expand className="h-2.5 w-2.5" />
+                  原件
                 </span>
               </button>
-            </section>
-
-            {/* Skills Matrix */}
-            <section className="print-break-avoid space-y-5">
-              <h2 className="print-accent eyebrow-mono">03 · SKILL MATRIX</h2>
-              {skillGroups.map((group) => (
-                <div
-                  key={group.id}
-                  className="border-b border-white/[0.07] pb-4 print:border-gray-200"
-                >
-                  <div className="flex items-baseline justify-between gap-2">
-                    <h3 className="font-serif text-sm font-semibold text-[#F2F0EB] print:text-black">
-                      {group.label}
-                    </h3>
-                    <span className="print-accent font-mono text-[10px] text-[#D4A46A]">
-                      {group.proficiency}
-                    </span>
-                  </div>
-                  <div className="mt-2.5 flex flex-wrap gap-1.5">
-                    {group.items.map((item) => (
-                      <span
-                        key={item}
-                        className="print-surface rounded border border-white/[0.09] bg-[#11151C] px-2 py-0.5 font-mono text-[10.5px] text-[#C5CCD8] print:text-gray-800"
-                      >
-                        {item}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </section>
-          </aside>
-        </div>
-      </div>
+            </div>
+          </div>
+        </section>
+      </article>
     </div>
   )
 }

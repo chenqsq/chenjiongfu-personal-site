@@ -8,6 +8,7 @@ import { AppHeader } from './components/layout/AppHeader'
 import { ImageLightbox } from './components/ui/ImageLightbox'
 import { ToastHost } from './components/ui/ToastHost'
 import { SiteUiProvider } from './context/SiteUiContext'
+import { ThemeProvider } from './context/ThemeContext'
 import { useReducedMotion } from './hooks/useReducedMotion'
 
 const HomePage = lazy(() => import('./pages/HomePage'))
@@ -18,20 +19,17 @@ const AboutPage = lazy(() => import('./pages/AboutPage'))
 const ContactPage = lazy(() => import('./pages/ContactPage'))
 
 const ROUTE_TITLES: Record<string, string> = {
-  '/': '首页 · 陈炯甫 · AI-Native 全栈工程师',
-  '/projects': '作品集与复盘 · 陈炯甫',
-  '/resume': '结构化简历 · 陈炯甫',
+  '/': '陈炯甫 · 全栈与 AI 应用开发工程师',
+  '/projects': '作品集 · 陈炯甫',
+  '/resume': '简历 · 陈炯甫',
   '/about': '关于我 · 陈炯甫',
-  '/contact': '联系与约面 · 陈炯甫',
+  '/contact': '联系我 · 陈炯甫',
 }
 
 function PageLoader() {
   return (
-    <div className="editorial-frame flex min-h-[60vh] items-center justify-center">
-      <div className="flex items-center gap-3 font-mono text-xs tracking-[0.2em] text-[#96A0B2]">
-        <span className="h-2 w-2 animate-pulse rounded-full bg-[#D4A46A]" />
-        <span>LOADING VIEW</span>
-      </div>
+    <div className="page-container flex min-h-[50vh] items-center justify-center text-xs text-[var(--text-muted)]">
+      加载中…
     </div>
   )
 }
@@ -42,24 +40,21 @@ function AppShell() {
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'auto' })
-    const exactTitle = ROUTE_TITLES[location.pathname]
-    if (exactTitle) {
-      document.title = exactTitle
-    }
+    const title = ROUTE_TITLES[location.pathname]
+    if (title) document.title = title
   }, [location.pathname])
 
   return (
-    <div className="relative flex min-h-screen flex-col">
-      <div className="film-grain" aria-hidden="true" />
+    <div className="flex min-h-screen flex-col bg-[var(--bg-page)] text-[var(--text-primary)]">
       <AppHeader />
 
       <main className="flex-1">
         <Suspense fallback={<PageLoader />}>
           <motion.div
             key={location.pathname}
-            initial={reducedMotion ? false : { opacity: 0, y: 12 }}
+            initial={reducedMotion ? false : { opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.22, ease: 'easeOut' }}
           >
             <Routes>
               <Route path="/" element={<HomePage />} />
@@ -84,10 +79,12 @@ function AppShell() {
 
 export default function App() {
   return (
-    <BrowserRouter basename={import.meta.env.BASE_URL}>
-      <SiteUiProvider>
-        <AppShell />
-      </SiteUiProvider>
-    </BrowserRouter>
+    <ThemeProvider>
+      <BrowserRouter basename={import.meta.env.BASE_URL}>
+        <SiteUiProvider>
+          <AppShell />
+        </SiteUiProvider>
+      </BrowserRouter>
+    </ThemeProvider>
   )
 }

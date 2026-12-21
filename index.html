@@ -4,33 +4,34 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#090B0E" />
+    <meta name="theme-color" content="#FAFAFA" />
     <meta
       name="description"
-      content="陈炯甫 · AI-Native 全栈工程师个人作品集与在线简历（广州/深圳）。展示氪量电商、荔泉鲜生全链路生产系统、AI Agent 工程化工作流与在线 AI 面试官助手。"
+      content="陈炯甫的个人作品集与在线简历（广州/深圳）。全栈与 AI 应用开发工程师，展示氪量电商、荔泉鲜生全链路生产项目、真实技能栈与线上体验入口。"
     />
-    <meta property="og:type" content="website" />
-    <meta property="og:title" content="陈炯甫 · AI-Native 全栈工程师 | 作品集与简历" />
-    <meta
-      property="og:description"
-      content="以 AI 重塑全栈交付，用工程质感定义产品体验。内含 4 个公网可体验线上系统、2x 高清实景复盘与 AI 工程分身。"
-    />
-    <title>陈炯甫 · AI-Native 全栈工程师</title>
+    <title>陈炯甫 · 全栈与 AI 应用开发工程师</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Serif+SC:wght@500;600;700&family=Syne:wght@600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
       rel="stylesheet"
     />
     <script>
-      ;(function (l) {
+      ;(function () {
+        try {
+          var saved = localStorage.getItem('cjf_theme')
+          if (saved === 'dark') {
+            document.documentElement.classList.add('dark')
+          }
+        } catch (e) {}
+        var l = window.location
         if (l.search && l.search.startsWith('?p=')) {
           var decoded = decodeURIComponent(l.search.slice(3))
           var base = l.pathname.endsWith('/') ? l.pathname.slice(0, -1) : l.pathname
           var target = base + (decoded.startsWith('/') ? decoded : '/' + decoded) + l.hash
           window.history.replaceState(null, '', target)
         }
-      })(window.location)
+      })()
     </script>
   </head>
   <body>

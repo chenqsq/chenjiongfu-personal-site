@@ -1,41 +1,57 @@
 @import "tailwindcss";
 
-@theme {
-  --font-display: "Syne", "PingFang SC", "Noto Sans SC", sans-serif;
-  --font-serif: "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  --font-sans: "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+@custom-variant dark (&:where(.dark, .dark *));
 
-  --color-canvas: #090b0e;
-  --color-surface: #11151c;
-  --color-elevated: #171d27;
-  --color-ivory: #f2f0eb;
-  --color-silver: #96a0b2;
-  --color-muted: #687385;
-  --color-titanium: #d4a46a;
-  --color-titanium-hi: #e7be8a;
-  --color-live: #34d399;
+@theme {
+  --font-sans: "Inter", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 :root {
+  color-scheme: light;
+  --bg-page: #fafafa;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f3f4f6;
+  --bg-hover: #f9fafb;
+  --border-default: #e5e7eb;
+  --border-strong: #d1d5db;
+  --text-primary: #111827;
+  --text-secondary: #4b5563;
+  --text-muted: #6b7280;
+  --accent: #2563eb;
+  --accent-hover: #1d4ed8;
+  --accent-solid: #2563eb;
+  --accent-solid-hover: #1d4ed8;
+  --accent-soft: #eff6ff;
+  --accent-border: #bfdbfe;
+  --live: #059669;
+  --live-soft: #ecfdf5;
+}
+
+.dark {
   color-scheme: dark;
-  --bg-canvas: #090b0e;
-  --bg-surface: #11151c;
-  --bg-elevated: #171d27;
-  --border-hairline: rgba(235, 238, 245, 0.09);
-  --border-strong: rgba(235, 238, 245, 0.16);
-  --border-titanium: rgba(212, 164, 106, 0.36);
-  --text-primary: #f2f0eb;
-  --text-secondary: #96a0b2;
-  --text-muted: #687385;
-  --accent: #d4a46a;
-  --accent-hi: #e7be8a;
+  --bg-page: #0f1115;
+  --bg-surface: #161920;
+  --bg-subtle: #1e222c;
+  --bg-hover: #1b2029;
+  --border-default: #262b36;
+  --border-strong: #373f4f;
+  --text-primary: #f3f4f6;
+  --text-secondary: #a1a8b6;
+  --text-muted: #717a8c;
+  --accent: #60a5fa;
+  --accent-hover: #93c5fd;
+  --accent-solid: #2563eb;
+  --accent-solid-hover: #3b82f6;
+  --accent-soft: rgba(96, 165, 250, 0.12);
+  --accent-border: rgba(96, 165, 250, 0.28);
   --live: #34d399;
+  --live-soft: rgba(52, 211, 153, 0.12);
 }
 
 @layer base {
   html {
-    background-color: var(--bg-canvas);
+    background-color: var(--bg-page);
     color: var(--text-primary);
     font-family: var(--font-sans);
     scroll-behavior: smooth;
@@ -46,171 +62,98 @@
 
   body {
     min-height: 100vh;
-    background:
-      radial-gradient(ellipse 75% 42% at 18% 0%, rgba(212, 164, 106, 0.085), transparent 62%),
-      radial-gradient(ellipse 60% 36% at 84% 8%, rgba(114, 134, 166, 0.09), transparent 58%),
-      linear-gradient(180deg, #090b0e 0%, #0c0f15 48%, #090b0e 100%);
+    background-color: var(--bg-page);
     color: var(--text-primary);
     overflow-x: clip;
+    transition: background-color 180ms ease, color 180ms ease;
   }
 
   ::selection {
-    background: rgba(212, 164, 106, 0.28);
-    color: #f2f0eb;
-  }
-
-  ::-webkit-scrollbar {
-    width: 7px;
-    height: 7px;
-  }
-
-  ::-webkit-scrollbar-track {
-    background: #090b0e;
-  }
-
-  ::-webkit-scrollbar-thumb {
-    background: rgba(235, 238, 245, 0.16);
-    border-radius: 999px;
-  }
-
-  ::-webkit-scrollbar-thumb:hover {
-    background: rgba(212, 164, 106, 0.55);
+    background: var(--accent-soft);
+    color: var(--accent);
   }
 }
 
-/* Precision editorial layout frame */
-.editorial-frame {
+.page-container {
   width: 100%;
-  max-width: 1320px;
+  max-width: 1080px;
   margin-inline: auto;
   padding-inline: 1.25rem;
 }
 
 @media (min-width: 768px) {
-  .editorial-frame {
-    padding-inline: 2.25rem;
+  .page-container {
+    padding-inline: 2rem;
   }
 }
 
-@media (min-width: 1280px) {
-  .editorial-frame {
-    padding-inline: 3rem;
-  }
+.surface-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-default);
 }
 
-/* Subtle film grain texture (zero WebGL overhead) */
-.film-grain {
-  pointer-events: none;
-  position: fixed;
-  inset: 0;
-  z-index: 40;
-  opacity: 0.032;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+.surface-subtle {
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border-default);
 }
 
-/* Architectural horizon grid for cinema hero */
-.hero-horizon-grid {
-  background-image:
-    linear-gradient(rgba(235, 238, 245, 0.075) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(235, 238, 245, 0.075) 1px, transparent 1px);
-  background-size: 76px 76px;
-  mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.85) 26%, rgba(0, 0, 0, 0.65) 75%, transparent 100%);
-  transform: perspective(1000px) rotateX(70deg);
-  transform-origin: top center;
+.divider-b {
+  border-bottom: 1px solid var(--border-default);
 }
 
-.hairline-t {
-  border-top: 1px solid var(--border-hairline);
-}
-
-.hairline-b {
-  border-bottom: 1px solid var(--border-hairline);
-}
-
-.hairline-box {
-  border: 1px solid var(--border-hairline);
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.028) 0%, rgba(255, 255, 255, 0.008) 100%);
-}
-
-.eyebrow-mono {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  color: var(--accent);
+.divider-t {
+  border-top: 1px solid var(--border-default);
 }
 
 .tabular-nums-strict {
   font-variant-numeric: tabular-nums;
 }
 
-/* Precision device bezel framing for light UI screenshots on obsidian background */
-.device-desktop-frame {
-  position: relative;
-  border-radius: 14px;
-  border: 1px solid rgba(235, 238, 245, 0.14);
-  background: linear-gradient(180deg, #1a202c 0%, #10141c 100%);
-  box-shadow:
-    0 32px 80px -20px rgba(0, 0, 0, 0.72),
-    0 0 0 1px rgba(212, 164, 106, 0.08),
-    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+/* Clean browser & mobile showcase frames that adapt naturally to light and dark modes */
+.frame-desktop {
+  border-radius: 12px;
+  border: 1px solid var(--border-default);
+  background-color: var(--bg-surface);
+  box-shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.1);
   overflow: hidden;
 }
 
-.device-mobile-frame {
-  position: relative;
-  border-radius: 34px;
-  padding: 9px;
-  border: 1px solid rgba(235, 238, 245, 0.18);
-  background: linear-gradient(155deg, #272e3a 0%, #11151d 55%, #1c222e 100%);
-  box-shadow:
-    0 34px 72px -16px rgba(0, 0, 0, 0.8),
-    inset 0 1px 1px rgba(255, 255, 255, 0.18);
+.dark .frame-desktop {
+  box-shadow: 0 18px 44px -16px rgba(0, 0, 0, 0.6);
 }
 
-.device-mobile-screen {
-  border-radius: 26px;
+.frame-mobile-bezel {
+  border-radius: 32px;
+  padding: 8px;
+  border: 1px solid var(--border-strong);
+  background: #1f2430;
+  box-shadow: 0 16px 38px -14px rgba(15, 23, 42, 0.24);
+}
+
+.dark .frame-mobile-bezel {
+  border-color: #363e50;
+  background: #191d26;
+  box-shadow: 0 22px 48px -16px rgba(0, 0, 0, 0.72);
+}
+
+.frame-mobile-screen {
+  border-radius: 24px;
   overflow: hidden;
   background: #ffffff;
 }
 
-/* Live pulse dot (strictly reserved for verified live URLs) */
-@keyframes livePulse {
-  0%, 100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.45;
-    transform: scale(1.45);
-  }
-}
-
-.live-dot {
-  position: relative;
-  display: inline-flex;
+.status-dot {
+  display: inline-block;
   width: 7px;
   height: 7px;
   border-radius: 9999px;
   background-color: var(--live);
-}
-
-.live-dot::after {
-  content: "";
-  position: absolute;
-  inset: -3px;
-  border-radius: 9999px;
-  background-color: rgba(52, 211, 153, 0.32);
-  animation: livePulse 2.4s ease-in-out infinite;
+  flex-shrink: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
-  }
-
-  .live-dot::after {
-    animation: none;
   }
 
   *,
@@ -222,7 +165,7 @@
   }
 }
 
-/* Swiss paper A4 print layout for /resume PDF export */
+/* Clean A4 Swiss print styling for /resume PDF export */
 @media print {
   @page {
     size: A4 portrait;
@@ -230,33 +173,26 @@
   }
 
   html,
-  body {
+  body,
+  .dark {
     background: #ffffff !important;
     color: #111827 !important;
-    font-size: 10.5pt !important;
+    font-size: 10pt !important;
     line-height: 1.55 !important;
   }
 
   .no-print,
-  .film-grain,
   header,
   footer {
     display: none !important;
   }
 
-  .print-surface {
+  .print-clean {
     background: #ffffff !important;
     color: #111827 !important;
-    border-color: #d1d5db !important;
+    border-color: #e5e7eb !important;
     box-shadow: none !important;
-  }
-
-  .print-muted {
-    color: #4b5563 !important;
-  }
-
-  .print-accent {
-    color: #926024 !important;
+    padding: 0 !important;
   }
 
   .print-break-avoid {

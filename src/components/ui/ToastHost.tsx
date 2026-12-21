@@ -15,13 +15,13 @@ export function ToastHost() {
         {toasts.map((toast) => (
           <motion.div
             key={toast.id}
-            initial={{ opacity: 0, y: 14, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 8, scale: 0.96 }}
-            transition={{ duration: 0.2 }}
-            className="flex items-center gap-2 rounded-full border border-[#D4A46A]/40 bg-[#11151C]/95 px-4 py-2 text-xs text-[#F2F0EB] shadow-[0_16px_40px_rgba(0,0,0,0.65)] backdrop-blur-xl"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 6 }}
+            transition={{ duration: 0.18 }}
+            className="flex items-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 py-2 text-xs font-medium text-[var(--text-primary)] shadow-lg"
           >
-            <CheckCircle2 className="h-3.5 w-3.5 text-[#D4A46A]" />
+            <CheckCircle2 className="h-3.5 w-3.5 text-[var(--live)]" />
             <span>{toast.message}</span>
           </motion.div>
         ))}

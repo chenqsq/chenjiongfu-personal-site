@@ -1,8 +1,4 @@
-import {
-  buildSystemPrompt,
-  knowledgeEntries,
-  type EvidenceLink,
-} from './knowledgeBase'
+import { buildSystemPrompt, knowledgeEntries, type EvidenceLink } from './knowledgeBase'
 
 export type ByokConfig = {
   endpoint: string
@@ -16,21 +12,18 @@ export type AiAnswerResult = {
   mode: 'local' | 'byok'
 }
 
-export type JdDimensionScore = {
-  label: string
-  score: number
+export type JdEvidenceMatch = {
+  category: string
   matchedKeywords: string[]
-  evidenceProject: string
+  projectLabel: string
   slug: string
+  proofSummary: string
 }
 
-export type JdAnalysisResult = {
-  overallScore: number
-  verdict: string
-  summary: string
-  dimensions: JdDimensionScore[]
-  matchedSkills: string[]
-  recommendedQuestions: string[]
+export type JdComparisonResult = {
+  matchedCount: number
+  matches: JdEvidenceMatch[]
+  unmentionedNote: string
 }
 
 const BYOK_STORAGE_KEY = 'cjf_ai_byok_config_v1'
@@ -54,7 +47,7 @@ export function saveByokConfig(config: ByokConfig): void {
   try {
     sessionStorage.setItem(BYOK_STORAGE_KEY, JSON.stringify(config))
   } catch {
-    // ignore storage errors in private browsing
+    // ignore
   }
 }
 
@@ -69,11 +62,11 @@ export function clearByokConfig(): void {
 export function retrieveLocalAnswer(query: string): AiAnswerResult {
   const normalized = query.trim().toLowerCase()
   if (!normalized) {
-    const fallback = knowledgeEntries[0]
-    return { text: fallback.answer, evidence: fallback.evidence, mode: 'local' }
+    const first = knowledgeEntries[0]
+    return { text: first.answer, evidence: first.evidence, mode: 'local' }
   }
 
-  let bestEntry = knowledgeEntries[0]
+  let best = knowledgeEntries[0]
   let bestScore = -1
 
   for (const entry of knowledgeEntries) {
@@ -84,38 +77,32 @@ export function retrieveLocalAnswer(query: string): AiAnswerResult {
         score += k.length >= 4 ? 5 : 3
       }
     }
-    if (entry.title.toLowerCase().includes(normalized)) {
-      score += 8
-    }
+    if (entry.title.toLowerCase().includes(normalized)) score += 8
     if (score > bestScore) {
       bestScore = score
-      bestEntry = entry
+      best = entry
     }
   }
 
   if (bestScore <= 0) {
     return {
       mode: 'local',
-      text: `我结合陈炯甫的公开工程档案，为你快速定位最相关的核心能力：
+      text: `你可以直接了解陈炯甫以下三块真实经历：
 
-- **全栈交付**：已交付 **氪量电商（4 子仓 · 84 功能点 · 生产公网在线）** 与 **荔泉鲜生（5 子仓 · 27+ PR · Tunnel 公网演示）**，技术栈覆盖 \`Java 21 / Spring Boot 3.5\`、\`Python FastAPI\`、\`React 19 / Next.js 16\`、\`Vue 3\` 与 \`UniApp\`。
-- **AI 工程化**：落地 **8 套 \`.agents/skills/\` 领域技能包**、自动化文档与拆包零循环门禁、多 Agent 协作规范与本站点内置 AI 交互。
-- **官方背书**：广州氪量数据科技有限公司 **「2027年度优秀实习生」**（订单与退货核心链路）。
+- **氪量电商（企业实习 · 线上生产）**：负责订单与退货核心链路（获 2027 年度优秀实习生），推进 Next.js 16 中台重构与低内存双机上线。
+- **荔泉鲜生（核心主导 · 公网演示）**：落地 React 新经营工作台、UniApp Next 小程序、Spring Boot 文档门禁与 8 套领域 AI Skills。
+- **星月平安夜（个人作品 · 在线可玩）**：Canvas 雪景与八音盒互动明信片。
 
-你可以尝试点击下方快捷问题，或切换到「**JD 岗位匹配**」直接粘贴岗位要求进行精准评估。`,
+点击下方快捷问题或切换到「岗位对照」，可以直接核对具体技术栈。`,
       evidence: [
-        { label: '查看氪量电商复盘', to: '/projects/keliang-shop', kind: 'route' },
-        { label: '查看荔泉鲜生复盘', to: '/projects/lqxs-platform', kind: 'route' },
-        { label: '查看完整结构化简历', to: '/resume', kind: 'route' },
+        { label: '查看氪量电商', to: '/projects/keliang-shop', kind: 'route' },
+        { label: '查看荔泉鲜生', to: '/projects/lqxs-platform', kind: 'route' },
+        { label: '查看简历', to: '/resume', kind: 'route' },
       ],
     }
   }
 
-  return {
-    text: bestEntry.answer,
-    evidence: bestEntry.evidence,
-    mode: 'local',
-  }
+  return { text: best.answer, evidence: best.evidence, mode: 'local' }
 }
 
 export async function streamAnswer(
@@ -131,7 +118,6 @@ export async function streamAnswer(
     try {
       const endpoint = byok.endpoint.trim().replace(/\/+$/, '')
       const url = endpoint.endsWith('/chat/completions') ? endpoint : `${endpoint}/chat/completions`
-
       const resp = await fetch(url, {
         method: 'POST',
         headers: {
@@ -142,7 +128,7 @@ export async function streamAnswer(
         body: JSON.stringify({
           model: byok.model.trim() || 'gpt-4o-mini',
           stream: true,
-          temperature: 0.4,
+          temperature: 0.35,
           messages: [
             { role: 'system', content: buildSystemPrompt() },
             ...history.slice(-6),
@@ -151,9 +137,7 @@ export async function streamAnswer(
         }),
       })
 
-      if (!resp.ok || !resp.body) {
-        throw new Error(`HTTP ${resp.status}`)
-      }
+      if (!resp.ok || !resp.body) throw new Error(`HTTP ${resp.status}`)
 
       const reader = resp.body.getReader()
       const decoder = new TextDecoder()
@@ -166,7 +150,6 @@ export async function streamAnswer(
         buffer += decoder.decode(value, { stream: true })
         const lines = buffer.split('\n')
         buffer = lines.pop() || ''
-
         for (const line of lines) {
           const trimmed = line.trim()
           if (!trimmed.startsWith('data:')) continue
@@ -182,7 +165,7 @@ export async function streamAnswer(
               onChunk(fullText)
             }
           } catch {
-            // ignore partial SSE chunks
+            // skip partial chunk
           }
         }
       }
@@ -191,39 +174,35 @@ export async function streamAnswer(
         return { text: fullText, evidence: local.evidence, mode: 'byok' }
       }
     } catch (error) {
-      if ((error as Error)?.name === 'AbortError') {
-        throw error
-      }
-      // Gracefully fall back to deterministic local engine
+      if ((error as Error)?.name === 'AbortError') throw error
     }
   }
 
-  // Smooth token-by-token streaming from verified local engine
   const chars = Array.from(local.text)
   let acc = ''
-  const step = 4
-  for (let i = 0; i < chars.length; i += step) {
-    if (signal.aborted) {
-      throw new DOMException('Aborted', 'AbortError')
-    }
-    acc += chars.slice(i, i + step).join('')
+  for (let i = 0; i < chars.length; i += 5) {
+    if (signal.aborted) throw new DOMException('Aborted', 'AbortError')
+    acc += chars.slice(i, i + 5).join('')
     onChunk(acc)
-    await new Promise((resolve) => setTimeout(resolve, 14))
+    await new Promise((resolve) => setTimeout(resolve, 12))
   }
 
   return local
 }
 
-const JD_DIMENSIONS: {
-  label: string
-  evidenceProject: string
+const EVIDENCE_RULES: {
+  category: string
+  projectLabel: string
   slug: string
+  proofSummary: string
   keywords: string[]
 }[] = [
   {
-    label: '现代前端与多端体验',
-    evidenceProject: '氪量电商 Next.js 16 中台 / 荔泉 React 工作台 & UniApp',
+    category: '前端与多端开发',
+    projectLabel: '氪量电商中台 / 荔泉 React 工作台与 UniApp Next',
     slug: 'keliang-shop',
+    proofSummary:
+      '负责 Next.js 16 + React 19 中台渐进迁移（Vue 装修微岛解耦）、Storybook 组件开发、生产拆包零循环门禁与 UniApp 微信小程序/H5 双端体验重构。',
     keywords: [
       'react',
       'next',
@@ -236,51 +215,27 @@ const JD_DIMENSIONS: {
       '小程序',
       'h5',
       'vite',
-      'gsap',
-      'motion',
       'storybook',
       'echarts',
       '前端',
       '中台',
-      '组件',
+      '重构',
     ],
   },
   {
-    label: 'AI 工程化与智能应用',
-    evidenceProject: '荔泉 8 套 AI Skills / ai-team-core / FastAPI AI 平台',
-    slug: 'ai-engineering',
-    keywords: [
-      'ai',
-      'llm',
-      'agent',
-      'prompt',
-      'rag',
-      'skill',
-      'workflow',
-      '大模型',
-      '人工智能',
-      '智能体',
-      'python',
-      'fastapi',
-      '自动化',
-      '提效',
-    ],
-  },
-  {
-    label: '服务端交易与数据架构',
-    evidenceProject: '氪量电商订单退货状态机 / 荔泉 Spring Boot 3.5.9',
+    category: '后端与交易数据',
+    projectLabel: '氪量电商订单退货链路 / 荔泉 Spring Boot 3.5.9',
     slug: 'keliang-shop',
+    proofSummary:
+      '负责订单结算、运费模板、门店自提与仅退款/退货退款状态机（获 2027 优秀实习生）；实现实时经营概览聚合接口、Flyway IPv6 扩容与 OpenAPI 文档门禁。',
     keywords: [
       'java',
       'spring',
       'springboot',
       'mybatis',
       'mysql',
-      'postgresql',
-      'postgres',
       'redis',
       'flyway',
-      'alembic',
       'sql',
       '后端',
       '全栈',
@@ -290,14 +245,15 @@ const JD_DIMENSIONS: {
       '售后',
       '退货',
       '权限',
-      'rbac',
       'openapi',
     ],
   },
   {
-    label: '容器化、部署与质量门禁',
-    evidenceProject: '双机低内存 OpenResty / Docker Watch / Cloudflare Tunnel',
+    category: '容器化与生产部署',
+    projectLabel: '氪量双机低内存 OpenResty / 荔泉 Docker + Tunnel',
     slug: 'lqxs-platform',
+    proofSummary:
+      '落地低内存双机分离、OpenResty sendfile 图片直出与 30 天强缓存、GitHub Actions 原子发布与 .prev 秒级回滚，以及 Cloudflare Tunnel HTTP/2 公网演示。',
     keywords: [
       'docker',
       'compose',
@@ -311,61 +267,57 @@ const JD_DIMENSIONS: {
       '运维',
       '回滚',
       '性能',
-      '优化',
       'https',
       'git',
-      '测试',
-      '门禁',
-      '架构',
+    ],
+  },
+  {
+    category: 'AI 工程化实践',
+    projectLabel: '荔泉鲜生 8 套领域 Skills 与质量门禁',
+    slug: 'lqxs-platform',
+    proofSummary:
+      '在真实 5 子仓项目中落地 8 套按需加载的 .agents/skills/ 技能规范、多 Agent 分支隔离审查、自动化文档/拆包门禁与双端实景看图闭环。',
+    keywords: [
+      'ai',
+      'agent',
+      'llm',
+      'prompt',
+      'skill',
+      'workflow',
+      '大模型',
+      '智能体',
+      '提效',
+      '自动化',
+      '工作流',
     ],
   },
 ]
 
-export function analyzeJobDescription(jdText: string): JdAnalysisResult {
+export function compareJobDescription(jdText: string): JdComparisonResult {
   const normalized = jdText.trim().toLowerCase()
-  const matchedAll = new Set<string>()
+  const matches: JdEvidenceMatch[] = []
+  let matchedCount = 0
 
-  const dimensions: JdDimensionScore[] = JD_DIMENSIONS.map((dim) => {
-    const hits = dim.keywords.filter((kw) => normalized.includes(kw.toLowerCase()))
-    hits.forEach((h) => matchedAll.add(h.toUpperCase()))
-
-    // Base score reflects verified baseline competence; boosted strongly by direct JD keyword alignment
-    const rawScore = hits.length === 0 ? 74 : Math.min(98, 78 + hits.length * 5)
-    return {
-      label: dim.label,
-      score: rawScore,
-      matchedKeywords: hits.slice(0, 6),
-      evidenceProject: dim.evidenceProject,
-      slug: dim.slug,
+  for (const rule of EVIDENCE_RULES) {
+    const hits = rule.keywords.filter((kw) => normalized.includes(kw.toLowerCase()))
+    if (hits.length > 0) {
+      matchedCount += hits.length
+      matches.push({
+        category: rule.category,
+        matchedKeywords: hits.slice(0, 8),
+        projectLabel: rule.projectLabel,
+        slug: rule.slug,
+        proofSummary: rule.proofSummary,
+      })
     }
-  })
-
-  const weighted = dimensions.reduce((sum, d) => sum + d.score, 0) / dimensions.length
-  const bonus = Math.min(4, Math.floor(matchedAll.size / 4))
-  const overallScore = Math.min(98, Math.round(weighted + bonus))
-
-  let verdict = '高匹配 · 强烈建议进入技术一面'
-  if (overallScore < 82) {
-    verdict = '良好匹配 · 具备扎实全栈迁移与 AI 快速上手能力'
-  } else if (overallScore >= 92) {
-    verdict = '极高匹配 · 核心实战栈与岗位要求高度重合'
   }
 
-  const topDims = [...dimensions].sort((a, b) => b.score - a.score).slice(0, 2)
-  const summary = `根据你输入的岗位描述，共识别出 **${matchedAll.size} 项直接技术契合点**。陈炯甫在「${topDims[0].label}（${topDims[0].score}%）」与「${topDims[1].label}（${topDims[1].score}%）」表现尤为突出，且均有线上可点击验证的生产系统与官方优秀实习生背书支撑。`
-
-  const recommendedQuestions = [
-    '结合该岗位业务，请讲讲你在氪量电商订单与退货链路中如何设计状态机校验与异常回滚？',
-    '你们在荔泉鲜生落地 8 套 AI 领域 Skills 时，如何避免 AI 修改引入隐性回归与拆包循环依赖？',
-    '如果加入我们团队接手既有复杂系统，你会如何借鉴“React 主壳 + 微岛渐进迁移”思路控制风险？',
-  ]
-
   return {
-    overallScore,
-    verdict,
-    summary,
-    dimensions,
-    matchedSkills: Array.from(matchedAll).slice(0, 14),
-    recommendedQuestions,
+    matchedCount,
+    matches,
+    unmentionedNote:
+      matches.length === 0
+        ? '未检测到具体技术关键词，建议粘贴包含技术栈（如 Java、React、Vue、Docker、AI 等）的岗位描述。'
+        : '以上对照均仅基于已公开验证的真实项目经历，不含虚构打分。点击右侧链接可直接核验对应项目架构与线上地址。',
   }
 }
